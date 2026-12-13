@@ -1,3 +1,6 @@
+import "./style.css";
+import { initI18n, onLanguageChange, setLang, t, type MessageKey } from "./i18n";
+
 const INK = cssVar("--ink", "#1a1814");
 const PAPER = cssVar("--paper", "#e9e0cc");
 const PAPER_HI = cssVar("--paper-hi", "#f4ecd9");
@@ -14,6 +17,7 @@ const MAX_RISE = -600;
 const PLAYER_R = 13;
 const BASE_SPEED = 300;
 const MAX_SPEED = 590;
+const VICTORY_M = 1000;
 
 const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 let reduceMotion = motionQuery.matches;
@@ -25,7 +29,7 @@ motionQuery.addEventListener("change", (event) => {
 const canvas = byId<HTMLCanvasElement>("world");
 const maybeContext = canvas.getContext("2d");
 if (!maybeContext) {
-  throw new Error("此浏览器不支持 Canvas 2D");
+  throw new Error("This browser does not support Canvas 2D");
 }
 const ctx2d: CanvasRenderingContext2D = maybeContext;
 
@@ -37,19 +41,24 @@ const soundBtn = byId<HTMLButtonElement>("sound");
 const hint = byId<HTMLElement>("hint");
 const readyOverlay = byId<HTMLElement>("ready");
 const overOverlay = byId<HTMLElement>("over");
+const wonOverlay = byId<HTMLElement>("won");
 const pausedOverlay = byId<HTMLElement>("paused");
 const startBtn = byId<HTMLButtonElement>("start");
 const restartBtn = byId<HTMLButtonElement>("restart");
 const resumeBtn = byId<HTMLButtonElement>("resume");
 const restartPauseBtn = byId<HTMLButtonElement>("restartPause");
+const wonRestartBtn = byId<HTMLButtonElement>("wonRestart");
 const causeEl = byId<HTMLElement>("cause");
 const finalDistEl = byId<HTMLElement>("finalDist");
 const bestNoteEl = byId<HTMLElement>("bestNote");
 const newBestEl = byId<HTMLElement>("newBest");
+const wonDistEl = byId<HTMLElement>("wonDist");
+const wonBestNoteEl = byId<HTMLElement>("wonBestNote");
+const wonNewBestEl = byId<HTMLElement>("wonNewBest");
 const bestReadyEl = byId<HTMLElement>("bestReady");
 const liveEl = byId<HTMLElement>("live");
 
-type GameState = "ready" | "playing" | "paused" | "over";
+type GameState = "ready" | "playing" | "paused" | "over" | "won";
 type ObstacleKind = "gate" | "top" | "bottom";
 
 interface Obstacle {
@@ -109,6 +118,8 @@ let nextSpawnX = 0;
 let spawnCount = 0;
 let prevCenter = 0;
 let best = readNumber("jetman.best", 0);
+let lastCauseKey: MessageKey = "over.cause.beam";
+let lastBestIsRecord = false;
 let overAt = 0;
 let shake = 0;
 let crashed = false;
@@ -128,7 +139,7 @@ let lastFrame = performance.now();
 function byId<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
   if (!node) {
-    throw new Error(`缺少 #${id}`);
+    throw new Error(`Missing #${id}`);
   }
   return node as T;
 }
@@ -368,6 +379,7 @@ function resetRun(): void {
 function startRun(): void {
   readyOverlay.hidden = true;
   overOverlay.hidden = true;
+  wonOverlay.hidden = true;
   pausedOverlay.hidden = true;
   resetRun();
   state = "playing";
@@ -380,7 +392,7 @@ function startRun(): void {
   updatePauseButton();
   lastThrustSound = false;
   sound.start();
-  announce("试飞待命。按住喷气键或画面起飞。");
+  announce(t("announce.ready"));
   blurActive();
 }
 
@@ -395,7 +407,7 @@ function togglePause(): void {
     sound.stop();
     pausedOverlay.hidden = false;
     updatePauseButton();
-    announce("已暂停。按 P 或继续试飞按钮恢复。");
+    announce(t("announce.pause"));
     resumeBtn.focus({ preventScroll: true });
   } else if (state === "paused") {
     state = "playing";
@@ -404,15 +416,15 @@ function togglePause(): void {
     lastThrustSound = false;
     sound.start();
     updatePauseButton();
-    announce("继续试飞。");
+    announce(t("announce.resume"));
     blurActive();
   }
 }
 
 function updatePauseButton(): void {
   const paused = state === "paused";
-  pauseBtn.textContent = paused ? "继续" : "暂停";
-  pauseBtn.setAttribute("aria-label", paused ? "继续试飞" : "暂停试飞");
+  pauseBtn.textContent = t(paused ? "hud.resume" : "hud.pause");
+  pauseBtn.setAttribute("aria-label", t(paused ? "hud.resumeAria" : "hud.pauseAria"));
 }
 
 function syncBodyState(): void {
@@ -439,7 +451,18 @@ function launchIfWaiting(): void {
   hideHint();
 }
 
-function crash(cause: string): void {
+function recordRun(finalMeters: number): boolean {
+  const isRecord = finalMeters > best;
+  if (isRecord) {
+    best = finalMeters;
+    writeNumber("jetman.best", best);
+  }
+  lastBestIsRecord = isRecord;
+  bestReadyEl.textContent = best > 0 ? `${best} m` : t("ready.none");
+  return isRecord;
+}
+
+function crash(causeKey: MessageKey): void {
   if (state !== "playing") return;
 
   state = "over";
@@ -456,25 +479,55 @@ function crash(cause: string): void {
   pauseBtn.hidden = true;
 
   const finalMeters = Math.floor(distance);
-  const isRecord = finalMeters > best;
-  if (isRecord) {
-    best = finalMeters;
-    writeNumber("jetman.best", best);
-  }
+  const isRecord = recordRun(finalMeters);
+  lastCauseKey = causeKey;
 
-  causeEl.textContent = cause;
+  causeEl.textContent = t(causeKey);
   finalDistEl.textContent = String(finalMeters).padStart(3, "0");
   distanceEl.textContent = String(finalMeters).padStart(4, "0");
   lastHudMeters = finalMeters;
-  bestNoteEl.textContent = isRecord ? `最远记录 ${best} m` : `历史最远 ${best} m`;
+  bestNoteEl.textContent = t(isRecord ? "over.record" : "over.best", { m: best });
   newBestEl.hidden = !isRecord;
-  bestReadyEl.textContent = best > 0 ? `${best} m` : "尚无";
-  const recordNote = isRecord ? "，新纪录" : best > 0 ? `，历史最远 ${best} 米` : "";
-  announce(`试飞终止，飞行 ${finalMeters} 米${recordNote}，${cause}。按重新试飞按钮或空格再试。`);
+  announce(
+    t(isRecord ? "announce.overRecord" : "announce.over", {
+      m: finalMeters,
+      cause: t(causeKey),
+    }),
+  );
 
   window.setTimeout(() => {
     if (state !== "over") return;
     overOverlay.hidden = false;
+  }, 480);
+}
+
+function win(): void {
+  if (state !== "playing") return;
+
+  state = "won";
+  syncBodyState();
+  crashed = false;
+  waitingForInput = false;
+  overAt = performance.now();
+  shake = 0;
+  hideHint();
+  lastThrustSound = false;
+  sound.stop();
+  sound.victory();
+  pauseBtn.hidden = true;
+
+  const finalMeters = Math.floor(distance);
+  const isRecord = recordRun(finalMeters);
+  wonDistEl.textContent = String(finalMeters).padStart(4, "0");
+  distanceEl.textContent = String(finalMeters).padStart(4, "0");
+  lastHudMeters = finalMeters;
+  wonBestNoteEl.textContent = t(isRecord ? "over.record" : "over.best", { m: best });
+  wonNewBestEl.hidden = !isRecord;
+  announce(t("announce.won", { m: finalMeters }));
+
+  window.setTimeout(() => {
+    if (state !== "won") return;
+    wonOverlay.hidden = false;
   }, 480);
 }
 
@@ -514,12 +567,12 @@ function updatePlaying(dt: number): void {
 
   if (player.y - PLAYER_R <= ceiling) {
     player.y = ceiling + PLAYER_R;
-    crash("撞上天顶");
+    crash("over.cause.ceiling");
     return;
   }
   if (player.y + PLAYER_R >= floor) {
     player.y = floor - PLAYER_R;
-    crash("触地");
+    crash("over.cause.ground");
     return;
   }
 
@@ -527,9 +580,14 @@ function updatePlaying(dt: number): void {
   for (const obstacle of obstacles) {
     if (obstacle.x + obstacle.w < worldX - PLAYER_R || obstacle.x > worldX + PLAYER_R) continue;
     if (collides(obstacle, worldX, player.y)) {
-      crash("撞上吊装梁");
+      crash("over.cause.beam");
       return;
     }
+  }
+
+  if (distance >= VICTORY_M) {
+    win();
+    return;
   }
 
   for (const obstacle of obstacles) {
@@ -1214,7 +1272,7 @@ function frame(now: number): void {
 
   if (state === "playing") {
     updatePlaying(dt);
-  } else if (state === "over") {
+  } else if (state === "over" || state === "won") {
     updateParticles(dt);
     updateFloats(dt);
     shake = Math.max(0, shake - dt * 2.4);
@@ -1357,6 +1415,27 @@ class FlightAudio {
     oscillator.stop(now + 0.16);
   }
 
+  victory(): void {
+    const context = this.context;
+    const master = this.master;
+    if (!context || !master || this.muted) return;
+    const now = context.currentTime;
+    for (const [index, frequency] of [660, 880, 1100].entries()) {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      const start = now + index * 0.11;
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(frequency, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.07, start + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.24);
+      oscillator.connect(gain);
+      gain.connect(master);
+      oscillator.start(start);
+      oscillator.stop(start + 0.26);
+    }
+  }
+
   crash(): void {
     const context = this.context;
     const master = this.master;
@@ -1397,9 +1476,22 @@ class FlightAudio {
 const sound = new FlightAudio();
 
 function updateSoundButton(): void {
-  soundBtn.textContent = sound.muted ? "声 关" : "声 开";
+  soundBtn.textContent = sound.muted ? t("hud.soundOff") : t("hud.soundOn");
   soundBtn.setAttribute("aria-pressed", String(!sound.muted));
-  soundBtn.setAttribute("aria-label", sound.muted ? "打开声音" : "关闭声音");
+  soundBtn.setAttribute("aria-label", t(sound.muted ? "hud.unmuteAria" : "hud.muteAria"));
+}
+
+function refreshDynamicText(): void {
+  bestReadyEl.textContent = best > 0 ? `${best} m` : t("ready.none");
+  updatePauseButton();
+  updateSoundButton();
+
+  if (state === "over") {
+    causeEl.textContent = t(lastCauseKey);
+    bestNoteEl.textContent = t(lastBestIsRecord ? "over.record" : "over.best", { m: best });
+  } else if (state === "won") {
+    wonBestNoteEl.textContent = t(lastBestIsRecord ? "over.record" : "over.best", { m: best });
+  }
 }
 
 function isControlTarget(event: KeyboardEvent): boolean {
@@ -1415,6 +1507,10 @@ startBtn.addEventListener("click", () => {
 });
 
 restartBtn.addEventListener("click", () => {
+  startRun();
+});
+
+wonRestartBtn.addEventListener("click", () => {
   startRun();
 });
 
@@ -1437,8 +1533,18 @@ pauseBtn.addEventListener("click", () => {
 soundBtn.addEventListener("click", () => {
   sound.toggleMuted();
   updateSoundButton();
-  announce(sound.muted ? "声音已关闭。" : "声音已打开。");
+  announce(t(sound.muted ? "announce.soundOff" : "announce.soundOn"));
 });
+
+for (const button of document.querySelectorAll<HTMLButtonElement>("[data-lang]")) {
+  button.addEventListener("click", () => {
+    const next = button.dataset.lang;
+    if (next !== "en" && next !== "zh") return;
+    setLang(next);
+    announce(t("announce.language"));
+    blurActive();
+  });
+}
 
 canvas.addEventListener("pointerdown", (event) => {
   if (state !== "playing") return;
@@ -1475,7 +1581,7 @@ window.addEventListener("keydown", (event) => {
       startRun();
       launchIfWaiting();
     } else if (
-      state === "over" &&
+      (state === "over" || state === "won") &&
       !event.repeat &&
       !isControlTarget(event) &&
       performance.now() - overAt > 700
@@ -1519,11 +1625,12 @@ document.addEventListener("visibilitychange", () => {
 
 window.addEventListener("resize", resize);
 
+onLanguageChange(refreshDynamicText);
+initI18n();
 resize();
 resetRun();
 state = "ready";
 syncBodyState();
-updateSoundButton();
-bestReadyEl.textContent = best > 0 ? `${best} m` : "尚无";
+refreshDynamicText();
 lastFrame = performance.now();
 requestAnimationFrame(frame);

@@ -1,166 +1,219 @@
-# JETMAN · 单兵喷气试飞
+# JETMAN · Jetpack Test Flight
+
+[简体中文](README.zh-CN.md)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Bun](https://img.shields.io/badge/Bun-1.4-000000?logo=bun&logoColor=white)](https://bun.sh/)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Canvas 2D](https://img.shields.io/badge/Canvas-2D-E34F26)](https://developer.mozilla.org/docs/Web/API/Canvas_API)
 [![Web Audio](https://img.shields.io/badge/Web_Audio-synth-8B5CF6)](https://developer.mozilla.org/docs/Web/API/Web_Audio_API)
 
-一个单键喷气滑翔的街机小游戏：飞行器自动向前，按住喷气抬升，松开后随重力滑翔，穿过吊装闸架之间的缝隙，别碰钢梁、天顶或地面。飞行画面全部由 Canvas 2D 程序化绘制，音效全部由 Web Audio 合成，仓库里没有任何贴图、序列帧或音频文件。整个前端只有一页 HTML、一个 TypeScript 游戏循环和一份 CSS，由 Bun 直接打包并托管。
+A one-button jetpack glide arcade game: the craft flies forward on its own, hold thrust to climb, release to glide under gravity, and thread the gaps between gantry beams without hitting the steel, the ceiling, or the ground. The game ships in English by default with an instant EN / 中文 switch, draws its entire flight scene with Canvas 2D, synthesizes every sound with Web Audio, and builds to a static Vite site with no image or audio asset files.
 
-## 功能
+**Play:** <https://goddonebianu.github.io/jetman/> (GitHub Pages, deployed from `main`).
 
-- **单键操作** — 空格 / `W` / `↑` 或按住画面喷气，松开即滑翔；手机、平板直接用指针按住画面。
-- **程序化吊装区** — 远近两层城市剪影、距离标柱、铆接钢梁、警示斜纹和纸面颗粒，没有外部美术资源。
-- **随机闸架** — 闸架由吊顶或地面伸出，缝隙高度与生成间距随距离收窄；除上下贯通的门架外，还会出现单侧封闭的顶梁与地梁。
-- **速度递进** — 起飞后从 300 px/s 加速，随距离增加，上限 590 px/s；HUD 同时显示距离、空速和右侧高度标尺。
-- **合成音效** — 引擎低频噪声、风噪、每 100 m 的提示音和撞击声全部由 Web Audio 现场合成；可一键静音，偏好写入 `localStorage`。
-- **近失与撞击反馈** — 擦缝而过会溅出火星，撞毁时按 `prefers-reduced-motion` 决定粒子数量与屏幕震动。
-- **暂停与重开** — `P` / `Esc` 暂停并冻结高度与距离，`空格` 可在结算后直接重开。
-- **本地纪录** — 最远距离保存在 `localStorage` 的 `jetman.best`，重开页面后仍在。
-- **可访问性** — 画布带说明性 `aria-label`，状态变化写入 `aria-live` 区域，按钮有可见焦点样式。
+## Features
 
-## 画面
+- **One-button flight** — hold `Space`, `W`, `↑`, or the screen to thrust; release to glide. No separate jump or brake.
+- **English first, Chinese on demand** — every menu, HUD label, result string, live-region announcement, document title, and ARIA label switches immediately via the visible `EN / 中文` control on the start, pause, game-over, and victory cards. The choice persists in `localStorage`, and `document.documentElement.lang` flips between `en` and `zh-CN`.
+- **Procedural gantry run** — parallax city silhouettes, distance posts, riveted beam textures, warning stripes, and paper grain are drawn each frame; the game bundle contains no images or audio files.
+- **Random gates** — ceiling and floor beams close in as distance grows; after the opening gates, single-sided top and bottom beams appear as well.
+- **Speed ramp** — launches at 300 px/s, accelerates with distance, and caps at 590 px/s, with distance, airspeed, and an altitude tape in the HUD.
+- **1,000 m route** — clear the test route to trigger a dedicated flight-complete card; crash earlier and the result card shows the cause and the best distance.
+- **Synthesized audio** — engine rumble, wind noise, a 100 m chime, crash impact, and a three-note victory cue are generated live; sound can be muted and the preference is persisted.
+- **Feedback** — near misses throw sparks, crashes burst into smoke and sparks, and reduced-motion mode cuts particles and screen shake.
+- **Pause and restart** — `P` / `Esc` freezes altitude and distance; `Space` restarts from either result card after 700 ms.
+- **Local records** — best distance is stored under `jetman.best`; sound and language use `jetman.sound` and `jetman.lang`.
+- **Responsive and accessible** — pointer input for touch devices, visible keyboard focus, live announcements, and a descriptive canvas label.
 
-开始页：试飞记录卡、操作说明与历史最远纪录。
+## Screens
 
-![JETMAN 开始页](screenshots/ready.webp)
+Start card with the language switch, controls, and local best.
 
-试飞中：距离 / 空速 HUD、高度标尺与第一组吊装闸架。
+![JETMAN start screen](screenshots/ready.webp)
 
-![JETMAN 试飞画面](screenshots/gameplay.webp)
+In flight: distance and airspeed readouts, altitude tape, and the first gantry.
 
-结算页：撞击原因、本次距离、历史纪录与重开入口。
+![JETMAN flight screen](screenshots/gameplay.webp)
 
-![JETMAN 结算页](screenshots/game-over.webp)
+Game-over card with the crash cause, distance, and record state.
 
-## 操作
+![JETMAN game-over screen](screenshots/game-over.webp)
 
-| 输入 | 功能 |
+The same start card in Chinese; the switch updates the whole page without a reload.
+
+![JETMAN start screen in Chinese](screenshots/ready-zh.webp)
+
+## Controls
+
+| Input | Action |
 | --- | --- |
-| `空格` / `W` / `↑`（按住） | 喷气抬升 |
-| 松开按键 | 停止喷气，随重力滑翔 |
-| 鼠标 / 触屏按住画面 | 喷气抬升 |
-| `P` / `Esc` | 暂停 / 继续 |
-| `空格`（结算页，撞击 700 ms 后） | 重新试飞 |
-| 「暂停」「声开 / 声关」按钮 | 暂停、静音切换 |
+| `Space` / `W` / `↑` (hold) | Thrust and climb |
+| Release the key | Stop thrusting and glide under gravity |
+| Mouse / touch held on the scene | Thrust and climb |
+| `P` / `Esc` | Pause / resume |
+| `Space` on a result card, 700 ms after it appears | Fly again |
+| `EN` / `中文` | Switch the entire interface language immediately |
+| Pause and sound buttons | Pause, mute / unmute |
 
-开始页可直接点「开始试飞」；暂停页提供「继续试飞」与「重新开始」。窗口失焦时自动松开喷气；标签页隐藏时同样松开，并暂停进行中的试飞。
+Losing window focus releases held thrust; hiding the tab also pauses a run in progress. Pause provides both resume and restart, so a run can be abandoned without waiting for a crash.
 
-## 规则与手感
+## Language
 
-| 项目 | 数值 |
+The interface is English by default. The small typed dictionary in `src/i18n.ts` holds every EN and ZH string; `data-i18n`, `data-i18n-html`, `data-i18n-aria-label`, and `data-i18n-content` attributes cover static markup, while game code calls `t()` for causes, results, announcements, and button states.
+
+Switching language:
+
+1. Updates the whole visible interface, the document title, meta description, and ARIA labels.
+2. Sets `<html lang>` to `en` or `zh-CN`.
+3. Writes `jetman.lang` and refreshes dynamic labels if a pause, game-over, or victory card is open.
+4. Announces the new language through the polite live region.
+
+## Rules and feel
+
+| Item | Value |
 | --- | ---: |
-| 重力 | 1200 px/s² |
-| 喷气推力 | 2400 px/s² |
-| 上升 / 下落速度上限 | -600 / 650 px/s |
-| 前进速度 | 300 px/s 起飞，上限 590 px/s |
-| 距离换算 | 10 px = 1 m；HUD 空速按 0.36 换算为 km/h |
-| 飞行器碰撞半径 | 13 px |
-| 闸架宽度 | 46 px |
-| 缝隙高度 | 248 px 起，随距离收窄至 162 px；受可视高度限制，最低 120 px |
-| 生成间距 | 500 px 起，随距离缩短至 340 px 基准（0.94–1.08 倍随机抖动） |
-| 近失判定 | 通过时与缝隙边缘间隙小于 10 px |
+| Gravity | 1200 px/s² |
+| Thrust | 2400 px/s² |
+| Maximum rise / fall speed | -600 / 650 px/s |
+| Forward speed | 300 px/s at launch, capped at 590 px/s |
+| Distance scale | 10 px = 1 m; HUD airspeed is speed × 0.36 km/h |
+| Craft collision radius | 13 px |
+| Gantry width | 46 px |
+| Gap height | 248 px, shrinking to 162 px with distance; at least 120 px |
+| Spawn spacing | 500 px, shrinking to a 340 px base (0.94–1.08× jitter) |
+| Near-miss threshold | Less than 10 px of clearance when passing |
+| Route length | 1,000 m |
 
-第一组闸架是教学门：缝隙固定为 240–276 px，居中生成。之后每 100 m 播放一次提示音并在画面上浮出距离标记。
+The first gantry is a tutorial gate with a fixed 240–276 px gap on the vertical centre. Every 100 m plays a chime and floats a distance marker. Reaching 1,000 m stops the run with the completion card.
 
-## 视觉
+## Visual design
 
-界面是一张印刷的试飞记录卡，而不是科幻 HUD：
+The interface reads as a printed test-flight card, not a sci-fi HUD:
 
-- 纸底 `#e9e0cc`、墨 `#1a1814`、朱红 `#b03a14`，高亮橙 `#d9572b` 只给喷焰、警示条和近失火星。
-- 1 px 墨线、2 px 圆角、硬偏移阴影；没有渐变按钮、辉光、毛玻璃或圆角胶囊。
-- 标题使用窄体无衬线，读数使用等宽字体，全部来自系统字体栈，不加载 Web Font。
-- 画布上覆盖一层 `feTurbulence` 纸面颗粒；`prefers-reduced-motion` 下关闭抖动、减少粒子和屏幕震动。
+- Paper `#e9e0cc`, ink `#1a1814`, signal red `#b03a14`; hot orange `#d9572b` is reserved for flame, warning strips, and near-miss sparks.
+- 1 px ink outlines, 2 px radii, and hard offset shadows; no gradient buttons, glow, blur, or pill labels.
+- Condensed system sans for headings and a monospace stack for readouts; no web fonts are loaded.
+- A `feTurbulence` grain layer sits over the canvas; `prefers-reduced-motion` disables shakes and cuts particle counts.
+- Design tokens live in `:root` in `src/style.css`; the Canvas renderer reads the same colour variables.
 
-设计令牌集中在 `src/style.css` 顶部的 `:root`，颜色变量同时被 Canvas 读取。
+## Tech stack
 
-## 技术栈
-
-| 层 | 选择 |
+| Layer | Choice |
 | --- | --- |
-| 运行时 / 打包 | [Bun](https://bun.sh) 1.4（`Bun.serve` + HTML 入口打包） |
-| 语言 | TypeScript 5.9（`strict`、`noUncheckedIndexedAccess`） |
-| 渲染 | Canvas 2D，单次 `requestAnimationFrame` 循环 |
-| 样式 | 原生 CSS，无框架、无预处理器 |
-| 音频 | Web Audio API：噪声缓冲、双二阶滤波、振荡器 |
-| 状态 | 内存状态机 + `localStorage`（最远纪录、静音偏好） |
-| 依赖 | 仅 `typescript` 与 `@types/bun` 两个开发依赖 |
+| Package manager / scripts | [Bun](https://bun.sh) 1.4 |
+| Dev server and bundler | [Vite](https://vite.dev) 8.4 (`base: './'`) |
+| Language | TypeScript 5.9 (`strict`, `noUncheckedIndexedAccess`) |
+| Rendering | Canvas 2D with one `requestAnimationFrame` loop |
+| Styling | Plain CSS, no framework or preprocessor |
+| Audio | Web Audio API: noise buffers, biquad filters, oscillators |
+| UI text | Small bilingual dictionary in `src/i18n.ts` |
+| State | In-memory state machine plus `localStorage` |
+| Deployment | GitHub Actions → GitHub Pages |
+| Dependencies | `vite` and `typescript` only (dev dependencies) |
 
-## 快速开始
+## Quick start
 
-环境要求：**Bun 1.4+**。
+Requires **Bun 1.4+**.
 
 ```bash
 bun install
-bun dev
+bun run dev
 ```
 
-打开 <http://localhost:3000>。`bun dev` 使用 `bun --hot`，改动 `src/` 后页面自动重载。
+Open <http://localhost:3000>. Vite serves the TypeScript and CSS entries directly with hot updates.
 
-生产式运行：
+Production build and local preview:
 
 ```bash
-bun run build     # 生成可静态托管的 dist/
-bun start         # 或由 Bun.serve 直接托管入口
+bun run build
+bun run preview
 ```
 
-`dist/` 是自包含的静态站点，可直接丢给任意静态服务器；`PORT` 覆盖监听端口，默认 `3000`。
+`bun run preview` also listens on port `3000`. The build uses `base: './'`, so the generated `dist/index.html` references `./assets/...` and works from a project subpath such as GitHub Pages.
 
-## 常用脚本
+## Scripts
 
 ```bash
-bun run dev       # 热重载开发服务器
-bun run start     # 常驻运行
+bun run dev       # Vite dev server on port 3000
+bun run build     # static production build in dist/
+bun run preview   # preview the built site on port 3000
+bun run start     # alias for preview
 bun run check     # tsc --noEmit
-bun run build     # bun build ./index.html --outdir=dist --minify
 ```
 
-## 项目结构
+## Deploying to GitHub Pages
+
+`.github/workflows/pages.yml` runs on every push to `main` and on manual dispatch:
+
+1. Install with `bun install --frozen-lockfile`.
+2. Run `bun run check` and `bun run build`.
+3. Upload `dist/` with `actions/upload-pages-artifact`.
+4. Deploy with `actions/deploy-pages`.
+
+The workflow has `pages: write` and `id-token: write` permissions, uses the `github-pages` environment, and the repository Pages source is the GitHub Actions workflow. The published URL is <https://goddonebianu.github.io/jetman/>.
+
+## Project structure
 
 ```text
 .
-├── index.html          # 舞台、HUD、开始 / 暂停 / 结算三张卡片
-├── server.ts           # Bun.serve 入口，托管 index.html
+├── index.html              # Stage, HUD, start / pause / result / victory cards
+├── vite.config.ts          # base: './', dev and preview port 3000
 ├── src/
-│   ├── game.ts         # 游戏循环、物理、闸架生成、Canvas 绘制、Web Audio
-│   └── style.css       # 设计令牌、HUD、卡片、响应式与 reduced-motion
-├── screenshots/        # README 用的真实运行截图（1440×900 WebP）
+│   ├── game.ts             # Loop, physics, gantry spawning, Canvas render, audio
+│   ├── i18n.ts             # EN / ZH dictionary, DOM application, persistence
+│   └── style.css           # Tokens, cards, HUD, responsive and reduced-motion rules
+├── screenshots/            # Real 1440×900 runs in English and Chinese
+├── .github/workflows/
+│   └── pages.yml           # GitHub Pages build and deploy
 ├── package.json
 └── tsconfig.json
 ```
 
-## 实现要点
+## Implementation notes
 
-- **固定比例的世界坐标**：相机只沿 X 轴前进，障碍与玩家共享同一套世界坐标；窗口缩放时按比例重映射高度，不重置进行中的试飞。
-- **帧率无关**：`dt` 上限 50 ms，避免切换标签页后瞬移穿墙。
-- **对象复用**：喷气粒子上限 280，超出后从头部裁剪；障碍离开屏幕 140 px 后从数组移除。
-- **按需重绘读数**：只有整数米或整数 km/h 变化时才写 DOM，避免每帧触发文本布局。
-- **无素材**：火焰、烟雾、城市剪影、钢梁纹理和警示条都是每帧用路径与矩形画出来的。
+- **World scale** — the camera only advances on X; obstacles and the craft share world coordinates. Resizing remaps heights proportionally instead of resetting the run.
+- **Frame-rate independence** — `dt` is capped at 50 ms so a backgrounded tab cannot tunnel through a beam on return.
+- **Object reuse** — thrust particles are capped at 280 and trimmed from the front; obstacles are removed 140 px behind the camera.
+- **Cheap DOM writes** — distance and airspeed text update only when the integer metre or km/h value changes.
+- **No game assets** — flame, smoke, skyline, beam texture, warning strips, and particles are path and rectangle draws each frame.
+- **Localized logic** — crash causes are message keys, not display strings, so an open result card re-renders correctly when the language changes.
 
-## 验证
+## Verification
 
-2026-12-13 在 Bun 1.4.5 / TypeScript 5.9.3 下实测：
+Measured on 2026-12-13 with Bun 1.4.5, Vite 8.4.2, and TypeScript 5.9.3:
 
 ```text
 $ bun run check
-$ tsc --noEmit                    # 无输出，退出码 0
+$ tsc --noEmit                    # clean, exit code 0
 
 $ bun run build
-Bundled 3 modules in 14ms
-  index-8ntze65p.js   20.0 KB
-  index.html           4.87 KB
-  index-pbh18n24.css   9.26 KB
+vite v8.4.2 building client environment for production...
+✓ 6 modules transformed.
+dist/index.html                   8.34 kB │ gzip:  2.28 kB
+dist/assets/index-4CCmWxBD.css   10.20 kB │ gzip:  3.03 kB
+dist/assets/index-BknqmJ3Y.js    27.57 kB │ gzip: 10.29 kB
+✓ built in 187ms
 ```
 
-截图由 headless Chromium 在 `localhost:3000`、1440×900 视口下实际运行捕获，分别为开始页、试飞中与撞击结算；三张 WebP 均小于 18 KB。仓库没有自动化测试套件，回归检查就是上面的类型检查、构建与一次完整的手动试飞（开始 → 喷气 → 暂停 / 继续 → 撞击 → 重开）。
+Browser checks in headless Chromium at 1440×900:
 
-已知限制：
+- First load reports `<html lang="en">`, the English title, and `None yet` for the local best.
+- The start-card switch changes all visible copy to Chinese, sets `lang="zh-CN"`, persists `jetman.lang=zh`, and survives reload; switching back restores English.
+- Pause and game-over cards each carry the switch; their titles, buttons, crash causes, record labels, HUD labels, and sound/pause states update in place.
+- The victory card was exercised by temporarily lowering the route threshold for the UI check, then restoring it to 1,000 m and rebuilding.
+- Screenshots are real headless captures from the built site; English and Chinese images are each under 20 KB.
 
-- 只有本地最远纪录，没有后端、排行榜或账号。
-- 音效需要一次用户手势才能启动，这是浏览器的自动播放策略。
-- 画面按 2D 横版设计，极窄竖屏下开始卡片会占据下半屏，但仍可正常游玩。
+The repository has no automated test suite. Regression checks are the typecheck, the production build, and a manual run through start → thrust → pause → resume → crash → restart, plus the language checks above.
 
-## 许可证
+Known limitations:
+
+- Records and preferences are local only; there is no backend, account, or leaderboard.
+- Audio needs one user gesture before it can start, per browser autoplay policy.
+- The layout is designed for landscape play; on very narrow portrait screens the start card fills the lower half but remains playable.
+- GitHub Pages serves static files only; there is no server runtime.
+
+## License
 
 [MIT](./LICENSE) © 2026 GoddoNebianU

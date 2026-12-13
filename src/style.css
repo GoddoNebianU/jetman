@@ -243,8 +243,68 @@ kbd {
   animation: sheet-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-body[data-state="over"] .readout {
+body[data-state="over"] .readout,
+body[data-state="won"] .readout {
   visibility: hidden;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0 0 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sheet-head .kicker {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.lang-switch {
+  display: flex;
+  flex: none;
+  border: 1px solid var(--ink);
+  background: var(--paper-hi);
+}
+
+.lang-switch button {
+  min-width: 34px;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.lang-switch button + button {
+  border-left: 1px solid var(--line);
+}
+
+.lang-switch button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper-hi);
+}
+
+.lang-switch button:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 3px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.lang-switch button:hover:not([aria-pressed="true"]) {
+  color: var(--ink);
 }
 
 @keyframes sheet-in {
@@ -626,6 +686,16 @@ kbd {
 @media (max-height: 560px) {
   body[data-state="paused"] .readout {
     visibility: hidden;
+  }
+
+  .sheet-head {
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+  }
+
+  .lang-switch button {
+    min-height: 24px;
+    font-size: 8px;
   }
 
   .chip {
