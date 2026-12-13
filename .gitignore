@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.artifacts/
+.antislop-pixel/
+.herd/
+*.log
+.DS_Store

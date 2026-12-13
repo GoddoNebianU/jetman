@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e9e0cc">
+  <title>JETMAN · 单兵喷气试飞</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="module" src="./src/game.ts"></script>
+</head>
+<body>
+  <main id="stage">
+    <canvas id="world" role="img" aria-label="喷气飞行游戏画面：飞行器自动前进，按住空格或画面喷气抬升，松开滑翔，穿过吊装闸架之间的缝隙。"></canvas>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="hud" id="hud" hidden>
+      <div class="readout">
+        <p class="eyebrow">距离 / DIST</p>
+        <p class="distance"><span id="distance">0000</span><span class="unit">m</span></p>
+      </div>
+      <div class="hud-right">
+        <div class="speedbox">
+          <p class="eyebrow">空速</p>
+          <p><span id="speed">000</span><span class="unit-small">km/h</span></p>
+        </div>
+        <button class="chip" id="pause" type="button" aria-label="暂停试飞">暂停</button>
+        <button class="chip" id="sound" type="button" aria-pressed="true">声 开</button>
+      </div>
+    </header>
+
+    <p class="hint" id="hint" hidden><span class="hint-keys">按住 <kbd>空格</kbd> / <kbd>↑</kbd> 或画面喷气</span><span class="hint-touch">按住画面喷气</span></p>
+
+    <section class="overlay" id="ready" aria-labelledby="readyTitle">
+      <div class="sheet">
+        <p class="kicker"><span>试飞记录 07</span><span>吊装区 / 日间</span></p>
+        <h1 id="readyTitle">JETMAN</h1>
+        <p class="subtitle">单兵喷气飞行器</p>
+        <p class="lede">飞行器自动向前。按住喷气抬升，松开后随重力滑翔。穿过闸架之间的缝隙，别碰钢梁、天顶或地面。</p>
+        <div class="controls">
+          <div><kbd class="key-only">空格</kbd><kbd class="touch-only">按住画面</kbd><span class="key-only">喷气（W / ↑ 亦可）</span><span class="touch-only">喷气</span></div>
+          <div><kbd>松开</kbd><span>滑翔</span></div>
+          <div class="pause-control"><kbd>P</kbd><span>暂停</span></div>
+        </div>
+
+        <div class="actions">
+          <button class="btn primary" id="start" type="button">开始试飞</button>
+          <p class="record">最远记录 <b id="bestReady">尚无</b></p>
+        </div>
+        <svg class="schematic" viewBox="0 0 440 72" role="img" aria-label="示意图：飞行器从左侧穿过闸架中间的空隙。">
+          <path d="M0 7H440M0 65H440" stroke="currentColor" stroke-width="2" opacity=".5"/>
+          <path d="M0 15H44M28 23H66M118 15H156M188 23H226M396 15H440" stroke="currentColor" stroke-width="1" opacity=".22"/>
+          <g fill="currentColor">
+            <rect x="298" y="7" width="30" height="26"/>
+            <rect x="298" y="53" width="30" height="12"/>
+          </g>
+          <path d="M298 33h30M298 53h30" stroke="var(--signal)" stroke-width="2"/>
+          <path d="M150 44h126" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4" opacity=".5"/>
+          <circle cx="134" cy="42" r="4.5" fill="var(--signal)"/>
+          <path d="M127 49l-5 8h13z" fill="var(--signal)" opacity=".8"/>
+        </svg>
+      </div>
+    </section>
+
+    <section class="overlay" id="over" hidden aria-labelledby="overTitle">
+      <div class="sheet result">
+        <p class="kicker"><span>试飞记录 07</span><span class="signal-text">终止</span></p>
+        <h2 id="overTitle">试飞终止</h2>
+        <p class="cause" id="cause">撞上吊装梁</p>
+        <p class="big-score"><span id="finalDist">000</span><span class="unit">m</span></p>
+        <p class="best-row"><span id="bestNote">历史最远 0 m</span><span class="stamp" id="newBest" hidden>新纪录</span></p>
+        <div class="actions">
+          <button class="btn primary" id="restart" type="button">重新试飞</button>
+          <p class="keyhint">空格亦可</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="overlay" id="paused" hidden aria-labelledby="pauseTitle">
+      <div class="sheet pause-sheet">
+        <p class="kicker"><span>试飞保持</span><span>吊装区</span></p>
+        <h2 id="pauseTitle">已暂停</h2>
+        <p class="lede">高度与距离已冻结。继续时从原位置接着滑翔。</p>
+        <div class="actions">
+          <button class="btn primary" id="resume" type="button">继续试飞</button>
+          <button class="btn ghost" id="restartPause" type="button">重新开始</button>
+        </div>
+        <p class="keyhint">按 P 继续</p>
+      </div>
+    </section>
+
+    <p class="sr-only" id="live" aria-live="polite"></p>
+  </main>
+</body>
+</html>
