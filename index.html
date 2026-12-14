@@ -4,37 +4,50 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#e9e0cc">
-  <meta name="description" content="A one-button jetpack glide arcade game with procedural gantries and synthesized audio." data-i18n-content="meta.description">
-  <title>JETMAN · Jetpack Test Flight</title>
+  <meta name="description" content="One-button jetpack glide across five hand-drawn biomes: collect coins, grab power-ups, and upgrade the craft in the hangar." data-i18n-content="meta.description">
+  <title>JETMAN · Endless Jetpack Run</title>
   <link rel="icon" href="data:,">
   <script type="module" src="./src/game.ts"></script>
 </head>
 <body>
   <main id="stage">
-    <canvas id="world" role="img" aria-label="Jetpack flight scene: the craft flies forward automatically. Hold Space or press the screen to thrust, release to glide through the gaps between gantry beams." data-i18n-aria-label="canvas.label"></canvas>
+    <canvas id="world" role="img" aria-label="Jetpack flight scene: the craft flies forward automatically through gantry, meadow, glacier, desert, and night regions. Hold Space or press the screen to thrust, release to glide. Collect coins and power-ups, avoid the obstacles, and spend coins on hangar upgrades." data-i18n-aria-label="canvas.label"></canvas>
     <div class="grain" aria-hidden="true"></div>
 
     <header class="hud" id="hud" hidden>
       <div class="readout">
         <p class="eyebrow" data-i18n="hud.distance">DISTANCE / DIST</p>
         <p class="distance"><span id="distance">0000</span><span class="unit">m</span></p>
+        <p class="coinrow">
+          <span class="coin-glyph" aria-hidden="true"></span>
+          <span class="sr-only" data-i18n="hud.coinsAria">Coins collected this flight</span>
+          <span class="run-coins" id="runCoins">0</span>
+          <span class="bank"><span data-i18n="hud.bank">BANK</span> <b id="bankCoins">0</b></span>
+        </p>
+      </div>
+      <div class="regionbox" id="regionbox">
+        <p class="region-label" id="regionLabel">REGION 01</p>
+        <p class="region-name" id="regionName">GANTRY ZONE</p>
+        <div class="region-meter" aria-hidden="true"><span id="regionFill"></span></div>
       </div>
       <div class="hud-right">
         <div class="speedbox">
           <p class="eyebrow" data-i18n="hud.airspeed">AIRSPEED</p>
           <p><span id="speed">000</span><span class="unit-small">km/h</span></p>
         </div>
-        <button class="chip" id="pause" type="button" aria-label="Pause test flight">Pause</button>
+        <button class="chip" id="pause" type="button" aria-label="Pause flight">Pause</button>
         <button class="chip" id="sound" type="button" aria-pressed="true" aria-label="Mute sound">Sound on</button>
       </div>
     </header>
 
-    <p class="hint" id="hint" hidden><span class="hint-keys" data-i18n-html="hint.keys">Hold <kbd>Space</kbd> / <kbd>↑</kbd> or the screen to thrust</span><span class="hint-touch" data-i18n="hint.touch">Hold the screen to thrust</span></p>
+    <div class="powers" id="powers" hidden></div>
+
+    <p class="hint" id="hint" hidden><span class="hint-keys" data-i18n-html="hint.keys">Hold <kbd>Space</kbd> / <kbd>↑</kbd> to thrust · fly through coins</span><span class="hint-touch" data-i18n="hint.touch">Hold the screen to thrust · fly through coins</span></p>
 
     <section class="overlay" id="ready" aria-labelledby="readyTitle">
       <div class="sheet">
         <div class="sheet-head">
-          <p class="kicker"><span data-i18n="ready.log">TEST LOG 07</span><span data-i18n="ready.zone">GANTRY ZONE / DAY</span></p>
+          <p class="kicker"><span data-i18n="ready.log">TEST LOG 08</span><span data-i18n="ready.zone">ENDLESS ROUTE / 5 BIOMES</span></p>
           <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria-label="ui.language">
             <button type="button" data-lang="en" aria-pressed="true">EN</button>
             <button type="button" data-lang="zh" aria-pressed="false" lang="zh-CN">中文</button>
@@ -42,7 +55,7 @@
         </div>
         <h1 id="readyTitle">JETMAN</h1>
         <p class="subtitle" data-i18n="ready.subtitle">SINGLE-SEAT JETPACK</p>
-        <p class="lede" data-i18n="ready.lede">The craft flies itself. Hold thrust to climb, release to glide under gravity. Thread the gaps between the gantry beams — don't hit the steel, the ceiling, or the ground. Clear 1,000 m to complete the route.</p>
+        <p class="lede" data-i18n="ready.lede">The craft flies itself. Hold thrust to climb, release to glide. Fly the endless route through gantry, meadow, glacier, desert, and night, gathering coins and power-ups on the way. Spend the coins in the hangar; every upgrade stays with the craft.</p>
         <div class="controls">
           <div><kbd class="key-only" data-i18n="keys.space">Space</kbd><kbd class="touch-only" data-i18n="keys.holdScreen">Hold screen</kbd><span class="key-only" data-i18n="ready.thrust">Thrust (W / ↑ works too)</span><span class="touch-only" data-i18n="ready.touchThrust">Thrust</span></div>
           <div><kbd data-i18n="keys.release">Release</kbd><span data-i18n="ready.glide">Glide</span></div>
@@ -53,57 +66,36 @@
           <button class="btn primary" id="start" type="button" data-i18n="ready.start">Start flight</button>
           <p class="record"><span data-i18n="ready.best">Best</span> <b id="bestReady">None yet</b></p>
         </div>
-        <svg class="schematic" viewBox="0 0 440 72" role="img" aria-label="Schematic: the craft threads the gap between two gantry beams." data-i18n-aria-label="ready.schematicAria">
-          <path d="M0 7H440M0 65H440" stroke="currentColor" stroke-width="2" opacity=".5"/>
-          <path d="M0 15H44M28 23H66M118 15H156M188 23H226M396 15H440" stroke="currentColor" stroke-width="1" opacity=".22"/>
-          <g fill="currentColor">
-            <rect x="298" y="7" width="30" height="26"/>
-            <rect x="298" y="53" width="30" height="12"/>
-          </g>
-          <path d="M298 33h30M298 53h30" stroke="var(--signal)" stroke-width="2"/>
-          <path d="M150 44h126" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4" opacity=".5"/>
-          <circle cx="134" cy="42" r="4.5" fill="var(--signal)"/>
-          <path d="M127 49l-5 8h13z" fill="var(--signal)" opacity=".8"/>
-        </svg>
+
+        <section class="shop" aria-labelledby="shopTitle">
+          <div class="shop-head">
+            <h2 class="shop-title" id="shopTitle" data-i18n="shop.title">Hangar</h2>
+            <p class="wallet"><span data-i18n="hud.bank">BANK</span> <b id="walletReady">0</b></p>
+          </div>
+          <p class="shop-lede" data-i18n="shop.lede">Collected coins buy permanent upgrades. Every level changes how the craft flies.</p>
+          <div class="shop-list" id="shopList"></div>
+        </section>
       </div>
     </section>
 
     <section class="overlay" id="over" hidden aria-labelledby="overTitle">
       <div class="sheet result">
         <div class="sheet-head">
-          <p class="kicker"><span data-i18n="over.log">TEST LOG 07</span><span class="signal-text" data-i18n="over.signal">TERMINATED</span></p>
+          <p class="kicker"><span data-i18n="over.log">TEST LOG 08</span><span class="signal-text" data-i18n="over.signal">TERMINATED</span></p>
           <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria-label="ui.language">
             <button type="button" data-lang="en" aria-pressed="true">EN</button>
             <button type="button" data-lang="zh" aria-pressed="false" lang="zh-CN">中文</button>
           </div>
         </div>
         <h2 id="overTitle" data-i18n="over.title">Flight terminated</h2>
-        <p class="cause" id="cause" data-i18n="over.cause.beam">Hit a gantry beam</p>
+        <p class="cause" id="cause" data-i18n="over.cause.beam">Struck an obstacle</p>
         <p class="big-score"><span id="finalDist">000</span><span class="unit">m</span></p>
+        <p class="runcoins"><span data-i18n="over.coins">Coins this flight</span> <b id="runCoinsEnd">0</b><span class="dot">·</span><span data-i18n="over.bank">Bank</span> <b id="bankEnd">0</b></p>
         <p class="best-row"><span id="bestNote">Best 0 m</span><span class="stamp" id="newBest" data-i18n="over.newBest" hidden>NEW BEST</span></p>
         <div class="actions">
           <button class="btn primary" id="restart" type="button" data-i18n="over.flyAgain">Fly again</button>
+          <button class="btn ghost" id="hangar" type="button" data-i18n="over.hangar">Hangar</button>
           <p class="keyhint" data-i18n="over.spaceHint">Space works too</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="overlay" id="won" hidden aria-labelledby="wonTitle">
-      <div class="sheet result victory">
-        <div class="sheet-head">
-          <p class="kicker"><span data-i18n="won.log">TEST LOG 07</span><span class="signal-text" data-i18n="won.signal">COMPLETE</span></p>
-          <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria-label="ui.language">
-            <button type="button" data-lang="en" aria-pressed="true">EN</button>
-            <button type="button" data-lang="zh" aria-pressed="false" lang="zh-CN">中文</button>
-          </div>
-        </div>
-        <h2 id="wonTitle" data-i18n="won.title">Flight complete</h2>
-        <p class="lede" data-i18n="won.lede">You cleared the 1,000 m test route.</p>
-        <p class="big-score"><span id="wonDist">1000</span><span class="unit">m</span></p>
-        <p class="best-row"><span id="wonBestNote">Best 0 m</span><span class="stamp" id="wonNewBest" data-i18n="over.newBest" hidden>NEW BEST</span></p>
-        <div class="actions">
-          <button class="btn primary" id="wonRestart" type="button" data-i18n="won.flyAgain">Fly again</button>
-          <p class="keyhint" data-i18n="won.spaceHint">Space works too</p>
         </div>
       </div>
     </section>
@@ -111,7 +103,7 @@
     <section class="overlay" id="paused" hidden aria-labelledby="pauseTitle">
       <div class="sheet pause-sheet">
         <div class="sheet-head">
-          <p class="kicker"><span data-i18n="pause.log">FLIGHT HOLD</span><span data-i18n="pause.zone">GANTRY ZONE</span></p>
+          <p class="kicker"><span data-i18n="pause.log">FLIGHT HOLD</span><span id="pauseZone" data-i18n="pause.zone">IN FLIGHT</span></p>
           <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria-label="ui.language">
             <button type="button" data-lang="en" aria-pressed="true">EN</button>
             <button type="button" data-lang="zh" aria-pressed="false" lang="zh-CN">中文</button>
@@ -122,6 +114,7 @@
         <div class="actions">
           <button class="btn primary" id="resume" type="button" data-i18n="pause.resume">Resume flight</button>
           <button class="btn ghost" id="restartPause" type="button" data-i18n="pause.restart">Restart</button>
+          <button class="btn ghost" id="hangarPause" type="button" data-i18n="pause.hangar">Abandon to hangar</button>
         </div>
         <p class="keyhint" data-i18n="pause.hint">Press P to resume</p>
       </div>

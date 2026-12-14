@@ -1,4 +1,4 @@
-# JETMAN · Jetpack Test Flight
+# JETMAN · Endless Jetpack Run
 
 [简体中文](README.zh-CN.md)
 
@@ -9,41 +9,68 @@
 [![Canvas 2D](https://img.shields.io/badge/Canvas-2D-E34F26)](https://developer.mozilla.org/docs/Web/API/Canvas_API)
 [![Web Audio](https://img.shields.io/badge/Web_Audio-synth-8B5CF6)](https://developer.mozilla.org/docs/Web/API/Web_Audio_API)
 
-A one-button jetpack glide arcade game: the craft flies forward on its own, hold thrust to climb, release to glide under gravity, and thread the gaps between gantry beams without hitting the steel, the ceiling, or the ground. The game ships in English by default with an instant EN / 中文 switch, draws its entire flight scene with Canvas 2D, synthesizes every sound with Web Audio, and builds to a static Vite site with no image or audio asset files.
+A one-button jetpack arcade run: the craft flies forward on its own, hold thrust to climb, release to glide, and thread the gaps through five different biomes. Collect coins and power-ups on the way, then spend the coins in the hangar on permanent upgrades. The route never ends; each 700 m region changes the scenery, hazards, and weather.
+
+Everything is drawn with Canvas 2D and synthesized with Web Audio. The bundle contains no image or audio assets.
 
 **Play:** <https://goddonebianu.github.io/jetman/> (GitHub Pages, deployed from `main`).
 
 ## Features
 
-- **One-button flight** — hold `Space`, `W`, `↑`, or the screen to thrust; release to glide. No separate jump or brake.
-- **English first, Chinese on demand** — every menu, HUD label, result string, live-region announcement, document title, and ARIA label switches immediately via the visible `EN / 中文` control on the start, pause, game-over, and victory cards. The choice persists in `localStorage`, and `document.documentElement.lang` flips between `en` and `zh-CN`.
-- **Procedural gantry run** — parallax city silhouettes, distance posts, riveted beam textures, warning stripes, and paper grain are drawn each frame; the game bundle contains no images or audio files.
-- **Random gates** — ceiling and floor beams close in as distance grows; after the opening gates, single-sided top and bottom beams appear as well.
-- **Speed ramp** — launches at 300 px/s, accelerates with distance, and caps at 590 px/s, with distance, airspeed, and an altitude tape in the HUD.
-- **1,000 m route** — clear the test route to trigger a dedicated flight-complete card; crash earlier and the result card shows the cause and the best distance.
-- **Synthesized audio** — engine rumble, wind noise, a 100 m chime, crash impact, and a three-note victory cue are generated live; sound can be muted and the preference is persisted.
-- **Feedback** — near misses throw sparks, crashes burst into smoke and sparks, and reduced-motion mode cuts particles and screen shake.
-- **Pause and restart** — `P` / `Esc` freezes altitude and distance; `Space` restarts from either result card after 700 ms.
-- **Local records** — best distance is stored under `jetman.best`; sound and language use `jetman.sound` and `jetman.lang`.
-- **Responsive and accessible** — pointer input for touch devices, visible keyboard focus, live announcements, and a descriptive canvas label.
+- **Five biomes, one endless route**: gantry, meadow, glacier, desert, and night regions cycle every 700 m, each with its own sky, parallax scenery, ground, obstacles, weather, and HUD ink.
+- **Biome transitions**: palettes and parallax cross-fade over 90 m, and a region card announces each new area.
+- **Coins in patterns**: lines, arcs, waves, clusters, and rings placed through gaps and open lanes; gold discs are worth 1, diamonds are worth 5.
+- **Five power-ups**: shield, magnet, turbo, slow time, and coin cache appear as floating capsules.
+- **Six permanent upgrades**: nozzle, glide vanes, salvage magnet, hull plating, coin assay, and power coupler, with 17 total levels bought with banked coins.
+- **Rebalanced thrust**: the net climb is 480 px/s² with a -340 px/s rise cap, so a tap nudges and a hold climbs instead of launching the craft off-screen.
+- **Varied obstacles**: steel gates, single-sided beams, swaying gaps, and floating hazards (containers, hives, ice blocks, boulders, patrol drones).
+- **Clear progress**: region number, region name, and a progress bar in the HUD, plus every-100 m markers and a best-distance record.
+- **English and Chinese**: every label, result, announcement, and ARIA description switches instantly; the choice persists.
+- **Synthesized audio**: engine, wind, coin blips, power-up cues, shield break, region swell, crash impact, and a 100 m chime, all generated live and mutable.
+- **Pause, hangar, records**: `P` / `Esc` pauses, result and pause cards return to the hangar, and coins, upgrades, best distance, sound, and language persist in `localStorage`.
+- **Responsive and accessible**: keyboard and pointer/touch input, focus-visible styles, live-region announcements, reduced-motion support, and a descriptive canvas label.
 
 ## Screens
 
-Start card with the language switch, controls, and local best.
+Start card with controls, best distance, and the hangar upgrade list.
 
-![JETMAN start screen](screenshots/ready.webp)
+![JETMAN start screen with the hangar](screenshots/ready.webp)
 
-In flight: distance and airspeed readouts, altitude tape, and the first gantry.
+Flying the meadow: coins, a hive hazard, active shield, and region progress.
 
-![JETMAN flight screen](screenshots/gameplay.webp)
+![JETMAN meadow gameplay](screenshots/gameplay.webp)
 
-Game-over card with the crash cause, distance, and record state.
+Glacier Pass with ice cliffs, snow, and a floating ice block.
 
-![JETMAN game-over screen](screenshots/game-over.webp)
+![JETMAN glacier gameplay](screenshots/biome-glacier.webp)
 
-The same start card in Chinese; the switch updates the whole page without a reload.
+Red Mesa with sandstone slabs, drifting boulders, and sand.
+
+![JETMAN desert gameplay](screenshots/biome-desert.webp)
+
+Night Drift with a crescent moon, town lights, neon pylons, and embers.
+
+![JETMAN night gameplay](screenshots/biome-night.webp)
+
+The gantry region, unchanged in spirit but now part of the larger route.
+
+![JETMAN gantry gameplay](screenshots/biome-gantry.webp)
+
+Game-over card with cause, distance, coins earned, bank, and record state.
+
+![JETMAN game-over card](screenshots/game-over.webp)
+
+Portrait play at 390 × 844: stacked HUD plates, coins, and a shield absorb.
+
+![JETMAN portrait gameplay](screenshots/gameplay-mobile.webp)
+
+The same interface in Chinese, including the hangar and the region HUD.
 
 ![JETMAN start screen in Chinese](screenshots/ready-zh.webp)
+
+![JETMAN Chinese gameplay](screenshots/gameplay-zh.webp)
+
+![JETMAN Chinese game-over card](screenshots/game-over-zh.webp)
 
 ## Controls
 
@@ -56,47 +83,89 @@ The same start card in Chinese; the switch updates the whole page without a relo
 | `Space` on a result card, 700 ms after it appears | Fly again |
 | `EN` / `中文` | Switch the entire interface language immediately |
 | Pause and sound buttons | Pause, mute / unmute |
+| Hangar buttons | Return to the start card to buy upgrades |
 
-Losing window focus releases held thrust; hiding the tab also pauses a run in progress. Pause provides both resume and restart, so a run can be abandoned without waiting for a crash.
+Losing window focus releases held thrust; hiding the tab also pauses a run in progress.
 
-## Language
+## Biomes
 
-The interface is English by default. The small typed dictionary in `src/i18n.ts` holds every EN and ZH string; `data-i18n`, `data-i18n-html`, `data-i18n-aria-label`, and `data-i18n-content` attributes cover static markup, while game code calls `t()` for causes, results, announcements, and button states.
+| Region | Scenery | Hazards | Weather |
+| --- | --- | --- | --- |
+| Gantry Zone | Cranes, towers, trusses, distance posts | Riveted steel gates, single-sided beams, hanging containers | Dust motes |
+| Meadow Ridge | Rolling hills, trees, birds | Bark-textured slabs, drifting hives | Pollen |
+| Glacier Pass | Peaks with snow caps, ice shelves | Ice cliffs with icicles, floating ice blocks | Snow |
+| Red Mesa | Mesas, dunes, cacti | Sandstone slabs, drifting boulders | Sand streaks |
+| Night Drift | Moon, stars, town windows | Neon pylons, patrol drones | Embers |
 
-Switching language:
+Each region is 700 m long; after Night Drift the cycle starts again with a higher region number. Obstacles sway vertically, and floating hazards bob, so the same biome does not play the same way twice.
 
-1. Updates the whole visible interface, the document title, meta description, and ARIA labels.
-2. Sets `<html lang>` to `en` or `zh-CN`.
-3. Writes `jetman.lang` and refreshes dynamic labels if a pause, game-over, or victory card is open.
-4. Announces the new language through the polite live region.
+## Power-ups
+
+| Pickup | Effect | Duration |
+| --- | --- | --- |
+| Shield | Adds one shield charge, up to 3. A charge absorbs one hit and grants 1.4 s of invulnerability. | Until used |
+| Magnet | Pulls nearby coins toward the craft within 108 px, plus 26 px per magnet upgrade level. | 12 s |
+| Turbo | Raises forward speed by 32% and doubles coin values. | 9 s |
+| Slow time | Runs the world at 62% speed while input stays responsive. | 6.5 s |
+| Coin cache | Instantly adds 16 coins to the run and the bank. | Instant |
+
+Base durations scale by 25% per Power coupler level (up to 1.75×). Timers show in the bottom-left HUD, and shield count appears as arcs around the craft.
+
+## Hangar upgrades
+
+Coins are banked as they are collected, so an abandoned run still keeps them. Upgrades are permanent and apply from the next flight.
+
+| Upgrade | Effect per level | Levels | Cost per level |
+| --- | --- | ---: | --- |
+| Jet nozzle | +10% thrust | 3 | 40, 90, 170 |
+| Glide vanes | -7% gravity | 3 | 50, 110, 200 |
+| Salvage magnet | +10 px pickup radius, +26 px magnet field | 3 | 45, 100, 180 |
+| Hull plating | Start each flight with one shield; two at max | 2 | 70, 160 |
+| Coin assay | +20% coin value | 3 | 60, 130, 240 |
+| Power coupler | +25% power-up duration | 3 | 55, 120, 210 |
+
+Maxing everything costs 2,030 coins.
 
 ## Rules and feel
 
 | Item | Value |
 | --- | ---: |
 | Gravity | 1200 px/s² |
-| Thrust | 2400 px/s² |
-| Maximum rise / fall speed | -600 / 650 px/s |
-| Forward speed | 300 px/s at launch, capped at 590 px/s |
+| Thrust | 1680 px/s² (net 480 px/s² upward) |
+| Maximum rise / fall speed | -340 / 580 px/s |
+| Forward speed | 300 px/s at launch, capped at 590 px/s; turbo ×1.32 |
 | Distance scale | 10 px = 1 m; HUD airspeed is speed × 0.36 km/h |
 | Craft collision radius | 13 px |
-| Gantry width | 46 px |
-| Gap height | 248 px, shrinking to 162 px with distance; at least 120 px |
-| Spawn spacing | 500 px, shrinking to a 340 px base (0.94–1.08× jitter) |
-| Near-miss threshold | Less than 10 px of clearance when passing |
-| Route length | 1,000 m |
+| Region length / transition | 700 m / 90 m cross-fade |
+| Obstacle width | 46 px (floating hazards 50 to 74 px) |
+| Gap height | 250 px at launch, easing to 158 px; at least 128 px |
+| Spawn spacing | 500 px base, shrinking to 330 px with 0.94 to 1.08× jitter |
+| Shield charges | Up to 3; 1.4 s invulnerability after a break |
+| Coin patterns | 5 kinds, 4 to 6 coins per pattern |
 
-The first gantry is a tutorial gate with a fixed 240–276 px gap on the vertical centre. Every 100 m plays a chime and floats a distance marker. Reaching 1,000 m stops the run with the completion card.
+The first gantry is a tutorial gate with a wide fixed gap. Every 100 m plays a chime and floats a marker. The run ends only on a crash; the best distance and banked coins are saved.
+
+## Language
+
+The interface is English by default. `src/i18n.ts` holds every EN and ZH string; `data-i18n`, `data-i18n-html`, `data-i18n-aria-label`, and `data-i18n-content` attributes cover static markup, while game code calls `t()` for causes, results, upgrades, power-ups, announcements, and button states.
+
+Switching language:
+
+1. Updates the whole visible interface, the document title, meta description, and ARIA labels.
+2. Sets `<html lang>` to `en` or `zh-CN`.
+3. Writes `jetman.lang` and refreshes dynamic labels on pause, result, and hangar cards.
+4. Announces the new language through the polite live region.
 
 ## Visual design
 
-The interface reads as a printed test-flight card, not a sci-fi HUD:
+The interface stays a printed test-flight card, not a sci-fi HUD:
 
-- Paper `#e9e0cc`, ink `#1a1814`, signal red `#b03a14`; hot orange `#d9572b` is reserved for flame, warning strips, and near-miss sparks.
-- 1 px ink outlines, 2 px radii, and hard offset shadows; no gradient buttons, glow, blur, or pill labels.
+- Paper `#e9e0cc`, ink `#1a1814`, signal red `#b03a14`, gold `#b98a24`; each biome supplies its own sky, ground, silhouette, slab, accent, and HUD ink.
+- 1 px ink outlines, 2 px radii, and hard offset shadows; no blurred glow, glass, or pill labels.
+- HUD readouts sit on translucent paper plates so they stay legible over every sky, including Night Drift.
 - Condensed system sans for headings and a monospace stack for readouts; no web fonts are loaded.
 - A `feTurbulence` grain layer sits over the canvas; `prefers-reduced-motion` disables shakes and cuts particle counts.
-- Design tokens live in `:root` in `src/style.css`; the Canvas renderer reads the same colour variables.
+- Canvas scenery is layered: sky gradient and sun/moon, two parallax silhouettes, weather (split in front of and behind the craft), themed ceiling and ground, obstacles, collectibles, craft, particles, and floats.
 
 ## Tech stack
 
@@ -109,6 +178,8 @@ The interface reads as a printed test-flight card, not a sci-fi HUD:
 | Styling | Plain CSS, no framework or preprocessor |
 | Audio | Web Audio API: noise buffers, biquad filters, oscillators |
 | UI text | Small bilingual dictionary in `src/i18n.ts` |
+| Game config | Pure data and functions in `src/config.ts` |
+| Tests | `bun:test` over the config layer |
 | State | In-memory state machine plus `localStorage` |
 | Deployment | GitHub Actions → GitHub Pages |
 | Dependencies | `vite` and `typescript` only (dev dependencies) |
@@ -141,6 +212,7 @@ bun run build     # static production build in dist/
 bun run preview   # preview the built site on port 3000
 bun run start     # alias for preview
 bun run check     # tsc --noEmit
+bun run test      # bun:test config and progression tests
 ```
 
 ## Deploying to GitHub Pages
@@ -148,7 +220,7 @@ bun run check     # tsc --noEmit
 `.github/workflows/pages.yml` runs on every push to `main` and on manual dispatch:
 
 1. Install with `bun install --frozen-lockfile`.
-2. Run `bun run check` and `bun run build`.
+2. Run `bun run check`, `bun run test`, and `bun run build`.
 3. Upload `dist/` with `actions/upload-pages-artifact`.
 4. Deploy with `actions/deploy-pages`.
 
@@ -158,60 +230,70 @@ The workflow has `pages: write` and `id-token: write` permissions, uses the `git
 
 ```text
 .
-├── index.html              # Stage, HUD, start / pause / result / victory cards
+├── index.html              # Stage, HUD, start / result / pause cards, hangar markup
 ├── vite.config.ts          # base: './', dev and preview port 3000
 ├── src/
-│   ├── game.ts             # Loop, physics, gantry spawning, Canvas render, audio
+│   ├── game.ts             # Loop, physics, spawning, Canvas render, input, audio
+│   ├── config.ts           # Tuning, biomes, upgrades, power-ups, coin patterns, regions
 │   ├── i18n.ts             # EN / ZH dictionary, DOM application, persistence
-│   └── style.css           # Tokens, cards, HUD, responsive and reduced-motion rules
-├── screenshots/            # Real 1440×900 runs in English and Chinese
+│   └── style.css           # Tokens, cards, HUD plates, hangar, responsive rules
+├── tests/
+│   └── config.test.ts      # Upgrade, power-up, region, and level-generation tests
+├── screenshots/            # Real browser captures at 1440×900, 1280×720, 390×844
 ├── .github/workflows/
-│   └── pages.yml           # GitHub Pages build and deploy
+│   └── pages.yml           # GitHub Pages check, test, build, deploy
 ├── package.json
 └── tsconfig.json
 ```
 
 ## Implementation notes
 
-- **World scale** — the camera only advances on X; obstacles and the craft share world coordinates. Resizing remaps heights proportionally instead of resetting the run.
-- **Frame-rate independence** — `dt` is capped at 50 ms so a backgrounded tab cannot tunnel through a beam on return.
-- **Object reuse** — thrust particles are capped at 280 and trimmed from the front; obstacles are removed 140 px behind the camera.
-- **Cheap DOM writes** — distance and airspeed text update only when the integer metre or km/h value changes.
-- **No game assets** — flame, smoke, skyline, beam texture, warning strips, and particles are path and rectangle draws each frame.
-- **Localized logic** — crash causes are message keys, not display strings, so an open result card re-renders correctly when the language changes.
+- **Pure config layer**: `src/config.ts` holds the tuning constants, five biome definitions, six upgrades, five power-ups, region math, gap sizing, obstacle plans, and coin-pattern generators. It imports no DOM, so tests run in plain Bun.
+- **World scale**: the camera advances on X; obstacles, coins, pickups, and the craft share world coordinates. Resizing remaps heights proportionally instead of resetting the run.
+- **Biome blending**: `regionAt(meters)` returns the current and previous biome plus a 0 to 1 blend for the first 90 m of a region; the renderer mixes sky gradients, ground colors, and both parallax layers.
+- **Sway and collisions**: rocking obstacles update their live gap or float height each frame, and collision, coin placement, and gap clearance all read those live values. Coin margins exceed the maximum sway so coins never sit inside a moving slab.
+- **Frame-rate independence**: `dt` is capped at 50 ms so a backgrounded tab cannot tunnel through a beam on return.
+- **Object reuse**: thrust particles are capped at 280 and trimmed from the front; obstacles, coins, and pickups are removed behind the camera.
+- **Cheap DOM writes**: distance, airspeed, coins, bank, power chips, and the region meter update only when their displayed value changes.
+- **No game assets**: flame, smoke, hills, peaks, mesas, town lights, ice, beam texture, warning strips, coins, pickups, and particles are path and rectangle draws each frame.
+- **Localized logic**: crash causes, upgrade names, and power-up names are message keys, so open cards re-render correctly when the language changes.
+- **Storage keys**: `jetman.best`, `jetman.coins`, `jetman.upgrades`, `jetman.lang`, `jetman.sound`.
 
 ## Verification
 
-Measured on 2026-12-13 with Bun 1.4.5, Vite 8.4.2, and TypeScript 5.9.3:
+Measured on 2026-12-14 with Bun 1.4.5, Vite 8.4.2, and TypeScript 5.9.3:
 
 ```text
 $ bun run check
 $ tsc --noEmit                    # clean, exit code 0
 
+$ bun run test
+19 pass, 0 fail, 821 expect() calls
+
 $ bun run build
-vite v8.4.2 building client environment for production...
-✓ 6 modules transformed.
-dist/index.html                   8.34 kB │ gzip:  2.28 kB
-dist/assets/index-4CCmWxBD.css   10.20 kB │ gzip:  3.03 kB
-dist/assets/index-BknqmJ3Y.js    27.57 kB │ gzip: 10.29 kB
-✓ built in 187ms
+✓ 7 modules transformed.
+dist/index.html                  7.99 kB │ gzip:  2.30 kB
+dist/assets/index-DKuCbRUE.css  14.42 kB │ gzip:  3.85 kB
+dist/assets/index-DHndIKpU.js   59.18 kB │ gzip: 20.74 kB
+✓ built in 86ms
 ```
 
-Browser checks in headless Chromium at 1440×900:
+Browser checks in headless Chromium:
 
-- First load reports `<html lang="en">`, the English title, and `None yet` for the local best.
-- The start-card switch changes all visible copy to Chinese, sets `lang="zh-CN"`, persists `jetman.lang=zh`, and survives reload; switching back restores English.
-- Pause and game-over cards each carry the switch; their titles, buttons, crash causes, record labels, HUD labels, and sound/pause states update in place.
-- The victory card was exercised by temporarily lowering the route threshold for the UI check, then restoring it to 1,000 m and rebuilding.
-- Screenshots are real headless captures from the built site; English and Chinese images are each under 20 KB.
-
-The repository has no automated test suite. Regression checks are the typecheck, the production build, and a manual run through start → thrust → pause → resume → crash → restart, plus the language checks above.
+- 1280 × 720 and 390 × 844 report no horizontal overflow and no console or page errors.
+- All five biomes render at 240, 980, 1640, 2480, and 3200 m with their own sky, scenery, weather, and obstacle style.
+- Starting a run, holding thrust, pausing with `P`, resuming, crashing, and returning to the hangar all work.
+- Buying an upgrade deducts the cost (`210 → 120`), raises the stored level, and survives reload.
+- The language switch updates the whole page and the in-game region HUD, and persists in `localStorage`.
+- A shield charge absorbs a ceiling hit (`SHIELD ×2 → SHIELD ×1`) and play continues with 1.4 s of invulnerability.
+- Picking up a slow-time capsule applies a 7 s timer and changes the world speed; turbo and magnet timers display in the HUD.
+- Screenshots are real captures from the built site at 1440 × 900 (cards), 1280 × 720 (gameplay), and 390 × 844 portrait.
 
 Known limitations:
 
-- Records and preferences are local only; there is no backend, account, or leaderboard.
+- Records, coins, and upgrades are local only; there is no backend, account, or leaderboard.
 - Audio needs one user gesture before it can start, per browser autoplay policy.
-- The layout is designed for landscape play; on very narrow portrait screens the start card fills the lower half but remains playable.
+- The start card scrolls inside its sheet on short viewports; the hangar is fully visible at 1440 × 900 and wider.
 - GitHub Pages serves static files only; there is no server runtime.
 
 ## License

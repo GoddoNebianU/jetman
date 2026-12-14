@@ -32,6 +32,9 @@ jobs:
       - name: Typecheck
         run: bun run check
 
+      - name: Test
+        run: bun run test
+
       - name: Build static site
         run: bun run build
 
